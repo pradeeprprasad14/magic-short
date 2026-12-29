@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5cc9f5" />
+  <title>Magic Sorting Garden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas Container -->
+  <div id="game-canvas-wrap" aria-label="Magic Sorting Garden 3D World"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="overlay loading-overlay">
+    <div class="loading-card">
+      <div class="loading-bunny-badge" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="84" height="84" aria-hidden="true">
+          <circle cx="24" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="96" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="60" cy="64" r="44" fill="#0b234a"/>
+          <path d="M24 54 Q60 12 96 54 Z" fill="#f8fafc"/>
+          <ellipse cx="60" cy="68" rx="34" ry="30" fill="#f8fafc"/>
+          <ellipse cx="46" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <ellipse cx="74" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <circle cx="48" cy="62" r="3" fill="#fff"/>
+          <circle cx="76" cy="62" r="3" fill="#fff"/>
+          <circle cx="34" cy="76" r="6" fill="#ff9fb0" opacity="0.7"/>
+          <circle cx="86" cy="76" r="6" fill="#ff9fb0" opacity="0.7"/>
+          <ellipse cx="60" cy="76" rx="5.5" ry="4" fill="#0b234a"/>
+          <path d="M51 84 Q60 93 69 84" stroke="#5c1a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <text x="60" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#0b234a" font-family="Fredoka, sans-serif">360</text>
+        </svg>
+      </div>
+      <h1 class="loading-title">Magic Sorting Garden</h1>
+      <p id="loading-status" class="loading-status">Growing the flowers &amp; waking up Intellia 360...</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline / Three.js Fallback Overlay -->
+  <div id="error-screen" class="overlay modal-backdrop hidden">
+    <div class="modal-card error-card">
+      <div class="modal-icon">🌱</div>
+      <h2>Oops! Garden Magic Needs a Hand</h2>
+      <p id="error-message">
+        We could not load the 3D engine (Three.js). Please connect to the internet and refresh the page,
+        or place <code>three.min.js</code> inside a <code>vendor/</code> folder next to <code>index.html</code>.
+      </p>
+      <button id="btn-retry-load" class="btn btn-green btn-lg">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Level Transition Curtain -->
+  <div id="transition-curtain" class="transition-curtain hidden" aria-hidden="true">
+    <div class="transition-rays"></div>
+    <div class="transition-badge">
+      <div class="transition-orb">
+        <span id="transition-icon" class="transition-icon">🌸</span>
+      </div>
+      <span id="transition-label" class="transition-label">Level 1</span>
+      <div class="transition-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- Confetti / Star Fly UI Overlay -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- MAIN MENU SCREEN -->
+  <div id="main-menu" class="screen menu-screen hidden">
+    <div class="menu-top-bar">
+      <div class="star-pill" title="Total Stars Earned">
+        <span class="pill-star">⭐</span>
+        <span id="menu-total-stars">0</span>
+        <span class="pill-max">/ 45</span>
+      </div>
+      <div class="menu-top-actions">
+        <button id="btn-menu-lang" class="lang-pill-btn" aria-label="Change Language" title="Language">🌐 <span id="menu-lang-code">EN</span></button>
+        <button id="btn-menu-sound" class="icon-btn icon-btn-yellow" aria-label="Toggle Sound" title="Sound ON/OFF">🔊</button>
+        <button id="btn-menu-settings" class="icon-btn icon-btn-blue" aria-label="Settings" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="menu-hero">
+      <div class="menu-top-stack">
+        <div class="title-ribbon">
+          <span class="title-sparkle left">✨</span>
+          <h1 class="game-title">
+            <span class="title-word word-magic">MAGIC</span>
+            <span class="title-word word-sorting">SORTING</span>
+            <span class="title-word word-garden">GARDEN</span>
+          </h1>
+          <span class="title-sparkle right">✨</span>
+        </div>
+        <p class="menu-subtitle">Sort, learn &amp; help Intellia 360 bloom the garden!</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn btn-play btn-xl">
+          <span class="btn-emoji">▶</span>
+          <span id="btn-play-label">PLAY</span>
+        </button>
+        <div class="menu-secondary-row">
+          <button id="btn-levels" class="btn btn-blue btn-lg">
+            <span class="btn-emoji">🗺️</span>
+            <span>Levels</span>
+          </button>
+          <button id="btn-rewards" class="btn btn-purple btn-lg">
+            <span class="btn-emoji">🏆</span>
+            <span>Rewards</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-bottom-strip">
+      <div class="garden-stage-pill">
+        <span id="menu-garden-icon">🌼</span>
+        <span id="menu-garden-name">Sprout Meadow</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <button id="btn-hud-home" class="icon-btn icon-btn-orange" aria-label="Main Menu" title="Home">🏠</button>
+        <button id="btn-hud-levels" class="icon-btn icon-btn-blue" aria-label="Levels" title="Levels">🗺️</button>
+      </div>
+
+      <div class="hud-center">
+        <div class="level-banner">
+          <span id="hud-level-badge" class="hud-level-badge">Level 1</span>
+          <span id="hud-level-title" class="hud-level-title">Fruits vs Vegetables</span>
+        </div>
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-track">
+            <div id="hud-progress-fill" class="hud-progress-fill"></div>
+          </div>
+          <span id="hud-progress-text" class="hud-progress-text">0 / 8</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="star-pill hud-star-pill">
+          <span class="pill-star">⭐</span>
+          <span id="hud-total-stars">0</span>
+        </div>
+        <button id="btn-hud-hint" class="icon-btn icon-btn-green" aria-label="Ask Bunny for a Hint" title="Hint">💡</button>
+        <button id="btn-hud-sound" class="icon-btn icon-btn-yellow" aria-label="Toggle Sound" title="Sound ON/OFF">🔊</button>
+        <button id="btn-hud-restart" class="icon-btn icon-btn-pink" aria-label="Restart Level" title="Restart">🔄</button>
+      </div>
+    </div>
+
+    <!-- Mascot Speech Bubble -->
+    <div id="bunny-bubble" class="bunny-bubble hidden" role="status" aria-live="polite">
+      <div class="bubble-avatar" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="38" height="38">
+          <circle cx="24" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="96" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="60" cy="64" r="44" fill="#0b234a"/>
+          <path d="M24 54 Q60 12 96 54 Z" fill="#f8fafc"/>
+          <ellipse cx="60" cy="68" rx="34" ry="30" fill="#f8fafc"/>
+          <ellipse cx="46" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <ellipse cx="74" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <circle cx="48" cy="62" r="3" fill="#fff"/>
+          <circle cx="76" cy="62" r="3" fill="#fff"/>
+          <ellipse cx="60" cy="76" rx="5.5" ry="4" fill="#0b234a"/>
+          <path d="M51 84 Q60 93 69 84" stroke="#5c1a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="bubble-content">
+        <div class="bubble-name">Intellia 360</div>
+        <p id="bunny-text" class="bubble-text">Hi friend! Let's sort the garden!</p>
+      </div>
+      <button id="btn-bunny-speak" class="bubble-speak-btn" aria-label="Hear Bunny again" title="Repeat voice">🔈</button>
+    </div>
+
+    <!-- Selected / Dragging Object Tag -->
+    <div id="object-tag" class="object-tag hidden">
+      <span id="object-tag-emoji">🍎</span>
+      <span id="object-tag-label">Apple</span>
+    </div>
+
+    <!-- Compact Tap Hint Footer -->
+    <div id="hud-tip" class="hud-tip">Drag each item into the right basket — or tap an item, then tap a basket!</div>
+  </div>
+
+  <!-- LEVEL SELECTION SCREEN -->
+  <div id="levels-screen" class="screen panel-screen hidden">
+    <div class="panel-header">
+      <button id="btn-levels-back" class="icon-btn icon-btn-orange" aria-label="Back to Menu">⬅️</button>
+      <h2 class="panel-title">Choose a Level</h2>
+      <div class="star-pill">
+        <span class="pill-star">⭐</span>
+        <span id="levels-total-stars">0</span>
+        <span class="pill-max">/ 45</span>
+      </div>
+    </div>
+    <div id="levels-grid" class="levels-grid"></div>
+  </div>
+
+  <!-- PROGRESS & REWARDS SCREEN: Magical Trophy Showcase -->
+  <div id="rewards-screen" class="screen panel-screen trophy-hall-screen hidden">
+    <div class="trophy-hall-bg" aria-hidden="true">
+      <div class="hall-rays"></div>
+      <div class="hall-spark sp1">✨</div>
+      <div class="hall-spark sp2">⭐</div>
+      <div class="hall-spark sp3">✨</div>
+      <div class="hall-spark sp4">🌟</div>
+    </div>
+    <div class="panel-header">
+      <button id="btn-rewards-back" class="icon-btn icon-btn-orange" aria-label="Back to Menu">⬅️</button>
+      <h2 class="panel-title">Trophy Hall</h2>
+      <div class="star-pill">
+        <span class="pill-star">⭐</span>
+        <span id="rewards-total-stars">0</span>
+        <span class="pill-max">/ 45</span>
+      </div>
+    </div>
+    <div class="rewards-body trophy-showcase">
+      <!-- Hero Trophy Pedestal with circular SVG progress ring -->
+      <div class="trophy-hero-stage">
+        <div class="trophy-ring-wrap">
+          <svg class="trophy-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="50" />
+            <circle id="trophy-ring-fill" class="ring-fill" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="trophy-ring-core">
+            <span id="trophy-stage-icon" class="trophy-stage-icon">🌼</span>
+            <strong id="trophy-pct">0%</strong>
+          </div>
+        </div>
+        <div class="trophy-hero-info">
+          <div id="trophy-stage-name" class="trophy-stage-name">Sprout Meadow</div>
+          <div class="trophy-mini-counters">
+            <span class="tc-chip tc-gold">⭐ <strong id="stat-stars">0 / 45</strong></span>
+            <span class="tc-chip tc-green">✅ <strong id="stat-levels">0 / 15</strong></span>
+            <span class="tc-chip tc-purple">🏅 <strong id="stat-badges">0 / 8</strong></span>
+            <span class="tc-chip tc-pink">🎁 <strong id="stat-collectibles">0 / 15</strong></span>
+          </div>
+        </div>
+        <div id="garden-growth-bar" class="hidden"></div>
+      </div>
+
+      <!-- Interactive spotlight toast when player taps any medal or treasure -->
+      <div id="trophy-spotlight" class="trophy-spotlight hidden" role="status">
+        <span id="spotlight-icon" class="spotlight-icon">🏅</span>
+        <span id="spotlight-text" class="spotlight-text">Tap any medal or treasure!</span>
+      </div>
+
+      <!-- Switch between Medal Vault & Glass Dome Treasure Shelf -->
+      <div class="rewards-tabs" role="tablist" aria-label="Trophy Hall View">
+        <button id="tab-badges" class="rw-tab active" type="button" role="tab" aria-selected="true">🏅 Medal Vault</button>
+        <button id="tab-treasures" class="rw-tab" type="button" role="tab" aria-selected="false">🎁 Treasure Shelf</button>
+      </div>
+
+      <section id="panel-badges" class="showcase-vault">
+        <div id="badges-grid" class="medal-vault-grid"></div>
+      </section>
+
+      <section id="panel-treasures" class="showcase-vault hidden">
+        <div id="collectibles-grid" class="dome-shelf-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE MODAL -->
+  <div id="complete-modal" class="overlay modal-backdrop hidden">
+    <div class="modal-card complete-card">
+      <div class="complete-ribbon" id="complete-ribbon">Hooray! Level Complete!</div>
+      <h2 id="complete-title" class="complete-title">Fruits vs Vegetables</h2>
+      <div class="complete-stars" id="complete-stars" aria-label="Stars earned">
+        <span class="big-star">⭐</span>
+        <span class="big-star">⭐</span>
+        <span class="big-star">⭐</span>
+      </div>
+      <p id="complete-msg" class="complete-msg">Amazing job! Bunny is so proud of you!</p>
+
+      <div id="complete-reward-box" class="reward-unlock-box">
+        <div id="complete-reward-emoji" class="reward-emoji">🍓</div>
+        <div>
+          <div class="reward-tag">Treasure Unlocked!</div>
+          <div id="complete-reward-name" class="reward-name">Golden Berry Charm</div>
+        </div>
+      </div>
+
+      <div id="complete-badge-toast" class="badge-unlock-toast hidden"></div>
+      <div id="complete-garden-toast" class="garden-unlock-toast hidden"></div>
+
+      <div class="complete-actions">
+        <button id="btn-complete-replay" class="btn btn-blue btn-md">🔄 Play Again</button>
+        <button id="btn-complete-next" class="btn btn-play btn-lg">▶ Next Level</button>
+        <button id="btn-complete-levels" class="btn btn-purple btn-md">🗺️ Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAND MASTER FINALE MODAL -->
+  <div id="grand-modal" class="overlay modal-backdrop hidden">
+    <div class="modal-card grand-card">
+      <div class="grand-crown">👑</div>
+      <h2 class="grand-title">GRAND MASTER GARDENER!</h2>
+      <p class="grand-msg">
+        You sorted all 15 magical levels! Bunny has a golden crown, and your Magic Sorting Garden is in full bloom!
+      </p>
+      <div class="grand-stats">
+        <span>⭐ <strong id="grand-stars">45</strong> / 45 Stars</span>
+        <span>🏅 <strong id="grand-badges">8</strong> Badges</span>
+        <span>🎁 <strong id="grand-treasures">15</strong> Treasures</span>
+      </div>
+      <div class="complete-actions">
+        <button id="btn-grand-rewards" class="btn btn-purple btn-lg">🏆 See Rewards</button>
+        <button id="btn-grand-home" class="btn btn-play btn-lg">🌷 Visit Garden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="overlay modal-backdrop hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-header-row">
+        <h2 class="modal-title">⚙️ Settings</h2>
+        <button id="btn-settings-close" class="icon-btn icon-btn-orange btn-sm" aria-label="Close Settings">✖</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row voice-picker-row">
+          <span class="setting-info"><strong id="lbl-lang">🌐 Language</strong><small id="sub-lang">Text &amp; voice language</small></span>
+          <div class="voice-picker-controls">
+            <select id="opt-language" class="voice-select" aria-label="Choose Language">
+              <option value="en">🇬🇧 English</option>
+              <option value="hi">🇮🇳 हिन्दी</option>
+              <option value="es">🇪🇸 Español</option>
+              <option value="fr">🇫🇷 Français</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="setting-row">
+          <span class="setting-info"><strong id="lbl-music">🎵 Music</strong><small id="sub-music">Happy garden melody</small></span>
+          <input type="checkbox" id="opt-music" class="toggle-input" checked />
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="setting-row">
+          <span class="setting-info"><strong>🔔 Sound Effects</strong><small>Chimes, pops &amp; cheers</small></span>
+          <input type="checkbox" id="opt-sfx" class="toggle-input" checked />
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="setting-row">
+          <span class="setting-info"><strong>🗣️ Intellia 360 Voice</strong><small>Read instructions aloud</small></span>
+          <input type="checkbox" id="opt-voice" class="toggle-input" checked />
+          <span class="toggle-slider"></span>
+        </label>
+
+        <div class="setting-row voice-picker-row">
+          <span class="setting-info">
+            <strong>🎙️ Voice Style</strong>
+            <small id="voice-quality-hint">Pick a ★ Natural voice for the most real human sound</small>
+          </span>
+          <div class="voice-picker-controls">
+            <select id="opt-voice-select" class="voice-select" aria-label="Choose Intellia 360 Voice">
+              <option value="">Auto (Best Natural)</option>
+            </select>
+            <button type="button" id="btn-test-voice" class="btn btn-orange btn-sm">▶ Hear</button>
+          </div>
+        </div>
+
+        <label class="setting-row">
+          <span class="setting-info"><strong>🏷️ Item Names</strong><small>Show names when grabbing items</small></span>
+          <input type="checkbox" id="opt-labels" class="toggle-input" checked />
+          <span class="toggle-slider"></span>
+        </label>
+
+        <label class="setting-row">
+          <span class="setting-info"><strong>✨ High Graphics</strong><small>Soft shadows &amp; extra sparkles</small></span>
+          <input type="checkbox" id="opt-shadows" class="toggle-input" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-footer">
+        <button id="btn-reset-progress" class="btn btn-pink btn-sm">🗑️ Reset Progress</button>
+        <button id="btn-settings-done" class="btn btn-green btn-md">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM RESET MODAL -->
+  <div id="confirm-reset-modal" class="overlay modal-backdrop hidden">
+    <div class="modal-card confirm-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="60" height="60">
+          <circle cx="24" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="96" cy="30" r="20" fill="#0b234a" stroke="#ffc024" stroke-width="6"/>
+          <circle cx="60" cy="64" r="44" fill="#0b234a"/>
+          <path d="M24 54 Q60 12 96 54 Z" fill="#f8fafc"/>
+          <ellipse cx="60" cy="68" rx="34" ry="30" fill="#f8fafc"/>
+          <ellipse cx="46" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <ellipse cx="74" cy="66" rx="8" ry="10" fill="#0b234a"/>
+          <circle cx="48" cy="62" r="3" fill="#fff"/>
+          <circle cx="76" cy="62" r="3" fill="#fff"/>
+          <ellipse cx="60" cy="76" rx="5.5" ry="4" fill="#0b234a"/>
+          <path d="M51 84 Q60 93 69 84" stroke="#5c1a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Start Fresh?</h3>
+      <p>This will clear your stars, badges, and unlocked levels. Are you sure?</p>
+      <div class="complete-actions">
+        <button id="btn-cancel-reset" class="btn btn-blue btn-md">Keep Playing</button>
+        <button id="btn-confirm-reset" class="btn btn-pink btn-md">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js Loader (classic script works on both file:// and http://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    window.GardenGame = window.GardenGame || {};
+  </script>
+  <script src="js/progress.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/bunny.js"></script>
+  <script src="js/garden.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
