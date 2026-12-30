@@ -1,8 +1,6 @@
-/* Magic Sorting Garden - Procedural Web Audio Music, SFX & Robust Voice Integration */
+/* Magic Sorting Garden - Procedural Web Audio SFX & Natural Voice Integration */
 (function (GG) {
   let ctx = null;
-  let musicTimer = null;
-  let melodyStep = 0;
   let lastSpokenText = '';
   let unlocked = false;
   let availableVoices = [];
@@ -14,25 +12,6 @@
   let speakTimeout = null;
   let currentPriority = 'low';
   let lastItemSpokenAt = 0;
-
-  const NOTES = {
-    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, _: 0
-  };
-
-  const MELODY = [
-    'C5', 'E5', 'G5', 'E5',  'A5', 'G5', 'E5', '_',
-    'F5', 'A5', 'G5', 'F5',  'E5', 'D5', 'C5', '_',
-    'D5', 'F5', 'A5', 'F5',  'G5', 'E5', 'C5', '_',
-    'F5', 'E5', 'D5', 'G5',  'C5', '_',  '_',  '_'
-  ];
-
-  const BASS = [
-    'C4', '_',  'G4', '_',   'C4', '_',  'G4', '_',
-    'F4', '_',  'C4', '_',   'C4', '_',  'G4', '_',
-    'D4', '_',  'A4', '_',   'E4', '_',  'C4', '_',
-    'F4', '_',  'G4', '_',   'C4', '_',  '_',  '_'
-  ];
 
   function getActiveLangMeta() {
     return GG.I18n ? GG.I18n.getLangMeta() : { code: 'en', voiceLang: 'en-US' };
@@ -204,7 +183,6 @@
   function unlock() {
     ensureContext();
     refreshVoices();
-    startMusicLoop();
     if (unlocked) return;
     unlocked = true;
     try {
@@ -214,56 +192,13 @@
     } catch (e) {}
   }
 
-  // Try starting music immediately on page load (works automatically where browser permits autoplay),
-  // and bind a global one-shot capture listener so ANY first touch/click/key anywhere starts it instantaneously!
-  let autoUnlockBound = false;
-  function tryAutoStart() {
-    ensureContext();
-    startMusicLoop();
-    if (ctx && ctx.state === 'running') {
-      unlocked = true;
-      return;
-    }
-    if (autoUnlockBound) return;
-    autoUnlockBound = true;
-    const cleanup = () => {
-      ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'].forEach((evt) => {
-        window.removeEventListener(evt, onFirstGesture, true);
-      });
-    };
-    const onFirstGesture = () => {
-      unlock();
-      if (ctx) {
-        if (ctx.state === 'running') {
-          cleanup();
-        } else if (ctx.resume) {
-          ctx.resume().then(() => {
-            if (ctx.state === 'running') {
-              unlocked = true;
-              startMusicLoop();
-              cleanup();
-            }
-          }).catch(() => {});
-        }
-      }
-    };
-    ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'].forEach((evt) => {
-      window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
-    });
-  }
-
   function getSettings() {
-    return GG.Progress ? GG.Progress.getSettings() : { music: true, sfx: true, voice: true, soundMuted: false };
+    return GG.Progress ? GG.Progress.getSettings() : { sfx: true, voice: true, soundMuted: false };
   }
 
   function isSfxOn() {
     const s = getSettings();
     return !s.soundMuted && s.sfx;
-  }
-
-  function isMusicOn() {
-    const s = getSettings();
-    return !s.soundMuted && s.music;
   }
 
   function isVoiceOn() {
@@ -290,34 +225,6 @@
     gain.connect(ac.destination);
     osc.start(t0);
     osc.stop(t0 + duration + 0.04);
-  }
-
-  function startMusicLoop() {
-    if (musicTimer) return;
-    // Play the opening note immediately on start (no 340ms initial silence!)
-    const playStep = () => {
-      if (!isMusicOn() || !ctx || ctx.state !== 'running') return;
-      const duck = isSpeakingNow ? 0.5 : 1.0;
-      const m = NOTES[MELODY[melodyStep % MELODY.length]];
-      const b = NOTES[BASS[melodyStep % BASS.length]];
-      if (m) {
-        playTone(m, 0.34, 'triangle', 0.03 * duck, 0);
-        playTone(m * 2, 0.18, 'sine', 0.009 * duck, 0);
-      }
-      if (b) {
-        playTone(b, 0.42, 'sine', 0.022 * duck, 0);
-      }
-      melodyStep = (melodyStep + 1) % MELODY.length;
-    };
-    playStep();
-    musicTimer = setInterval(playStep, 340);
-  }
-
-  function stopMusicLoop() {
-    if (musicTimer) {
-      clearInterval(musicTimer);
-      musicTimer = null;
-    }
   }
 
   function sfxClick() { if (isSfxOn()) playTone(540, 0.09, 'sine', 0.1, 0, 740); }
@@ -645,17 +552,12 @@
 
   function syncMute() {
     if (!isVoiceOn()) stopSpeech();
-    if (isMusicOn() && unlocked) startMusicLoop();
   }
 
   initVoices();
-  tryAutoStart();
 
   GG.Audio = {
     unlock,
-    tryAutoStart,
-    startMusicLoop,
-    stopMusicLoop,
     sfxClick,
     sfxPickup,
     sfxCorrect,

@@ -84,7 +84,6 @@
       btnSettingsDone: $('btn-settings-done'),
       btnResetProgress: $('btn-reset-progress'),
       optLanguage: $('opt-language'),
-      optMusic: $('opt-music'),
       optSfx: $('opt-sfx'),
       optVoice: $('opt-voice'),
       optVoiceSelect: $('opt-voice-select'),
@@ -151,8 +150,6 @@
       if (stTitle) stTitle.textContent = `⚙️ ${GG.I18n.t('settings')}`;
       const lblLang = $('lbl-lang'); if (lblLang) lblLang.textContent = `🌐 ${GG.I18n.t('language')}`;
       const subLang = $('sub-lang'); if (subLang) subLang.textContent = GG.I18n.t('languageSub');
-      const lblMusic = $('lbl-music'); if (lblMusic) lblMusic.textContent = `🎵 ${GG.I18n.t('music')}`;
-      const subMusic = $('sub-music'); if (subMusic) subMusic.textContent = GG.I18n.t('musicSub');
       if (els.btnResetProgress) els.btnResetProgress.textContent = `🗑️ ${GG.I18n.t('resetProgress')}`;
       const btnDone = $('btn-settings-done'); if (btnDone) btnDone.textContent = GG.I18n.t('done');
       if (els.btnTestVoice) els.btnTestVoice.textContent = `▶ ${GG.I18n.t('hear')}`;
@@ -677,7 +674,6 @@
 
     function openSettings() {
       const s = GG.Progress.getSettings();
-      els.optMusic.checked = !!s.music;
       els.optSfx.checked = !!s.sfx;
       els.optVoice.checked = !!s.voice;
       els.optLabels.checked = !!s.labels;
@@ -838,7 +834,6 @@
     els.btnSettingsClose.addEventListener('click', () => { clickFx(); closeSettings(); });
     els.btnSettingsDone.addEventListener('click', () => { clickFx(); closeSettings(); });
     [
-      [els.optMusic, 'music'],
       [els.optSfx, 'sfx'],
       [els.optVoice, 'voice'],
       [els.optLabels, 'labels'],

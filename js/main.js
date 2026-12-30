@@ -104,7 +104,6 @@
 
       ui = GG.initUI(engine);
       GG.App = { engine, ui };
-      GG.Audio.tryAutoStart();
       ui.finishLoading();
     } catch (err) {
       console.error(err);
